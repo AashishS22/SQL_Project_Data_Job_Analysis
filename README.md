@@ -1,25 +1,27 @@
 # Introduction
-📊Dive into the data job market! Focusing on data analyst roles, this project explores, 🤑 top-paying jobs, 🔥 in-demand skills, and 📈 where high demand meets high salary in data analytics. 
+This project analyzes job-posting data to explore the data job market, with a focus on salary trends, in-demand skills, and the skills associated with higher-paying opportunities.
 
-🔍 SQl queries? Check them out here : [project_sql folder](/project_sql/)
+Using PostgreSQL and SQL, I investigated job postings to answer practical career questions and strengthen my ability to turn raw data into meaningful insights.
+    Learning Project: This project was completed while following Luke Barousse's SQL for Data Analytics course. I used the project to practice         PostgreSQL, analytical SQL, and interpreting job-market data. The queries, analysis notes, and takeaways in this repository document my own       learning and understanding.
+
+🔍 SQl queries are available in the : [project_sql folder](/project_sql/) folder.
 
 # Background
 Driven by a quest to navigate the data analyst job market mroe effectively, this project was born from a desire to pinpoint top-paid and in-demand skills, streamlining others work to find optimaljobs.
 
 ### Questions i wanted to answer through my SQl queries were:
-1. What are top-paying data analyst jopbs?
-2. What skills are required for these top-paying jobs.
-3. What skills are most in demand for data analysts?
-4. Whcih skills are associated with higher salaries?
-5. What are most optimal skills to learn?
+1. What are the top-paying Data Analyst jobs?
+2. Which skills are required for top-paying Data Analyst roles?
+3. Which skills are most in demand for Data Analysts?
+4. Which skills are associated with higher salaries?
+5. Which skills combine strong demand with competitive salaries?
 
 # Tools I Used
-For mt deep dive into the data analyst job market, I exlpored the power of several key tools:
 
-- **SQL**: The backbone of my analysis, allowing me to query the database and unearth critical insights.
-- **PostgresSQL**: The chosen database management system, ideal for handling the job posting data.
-- **VS Code**: My go-to for database management and executing the SQL queries.
-- **Git & GitHub**: Essential for version control and sharing my SQL scripts and analysis, ensuring collaboration and project tracking.
+- **SQL**: Used to query, filter, aggregate, and analyze job-posting data.
+- **PostgresSQL**:Database management system used to store and query the dataset.
+- **VS Code**: Used to write and manage SQL scripts.
+- **Git & GitHub**: Used for version control, documentation, and sharing the project.
 
 # The Analysis
 Each query for this project aimed t investigating specific aspects of the data analyst job market. 
@@ -108,7 +110,7 @@ limit 5
 ![Skill demand](assets/03-demanded-skills.svg)
 *Bar graph visualizing: Chatgpt generated this graph from my SQL query results*
 
-### 4. Highest-paying Data Engineer skills
+### 4. Highest-paying Data Analyst skills
 ```SQL
 select
     s.skills,
