@@ -1,210 +1,367 @@
-# Introduction
-This project analyzes job-posting data to explore the data job market, with a focus on salary trends, in-demand skills, and the skills associated with higher-paying opportunities.
+# SQL Data Job Market Analysis
 
-Using PostgreSQL and SQL, I investigated job postings to answer practical career questions and strengthen my ability to turn raw data into meaningful insights.
-    Learning Project: This project was completed while following Luke Barousse's SQL for Data Analytics course. I used the project to practice         PostgreSQL, analytical SQL, and interpreting job-market data. The queries, analysis notes, and takeaways in this repository document my own       learning and understanding.
+## Project Overview
 
-🔍 SQl queries are available in the : [project_sql folder](/project_sql/) folder.
+I built this project to better understand the Data Analyst job market through actual job-posting data.
 
-# Background
-Driven by a quest to navigate the data analyst job market mroe effectively, this project was born from a desire to pinpoint top-paid and in-demand skills, streamlining others work to find optimaljobs.
+Using **PostgreSQL and SQL**, I explored salary trends, in-demand skills, high-paying skills, and the relationship between skill demand and compensation. I also used **Python, Pandas, and Matplotlib** to turn the SQL results into visualizations and make the findings easier to interpret.
 
-### Questions i wanted to answer through my SQl queries were:
-1. What are the top-paying Data Analyst jobs?
-2. Which skills are required for top-paying Data Analyst roles?
-3. Which skills are most in demand for Data Analysts?
-4. Which skills are associated with higher salaries?
-5. Which skills combine strong demand with competitive salaries?
+The main goal was not just to practice writing SQL queries, but to answer practical career questions with data and learn how query choices, outliers, missing values, and filtering decisions can affect the conclusions.
 
-# Tools I Used
+> **Learning Project:** I originally started this project while following Luke Barousse's SQL for Data Analytics course. I used the course structure as a starting point, then worked through the queries myself, refined parts of the analysis, corrected inconsistencies, created my own Python visualizations, and documented my own findings and takeaways.
 
-- **SQL**: Used to query, filter, aggregate, and analyze job-posting data.
-- **PostgresSQL**:Database management system used to store and query the dataset.
-- **VS Code**: Used to write and manage SQL scripts.
-- **Git & GitHub**: Used for version control, documentation, and sharing the project.
+🔎 SQL queries are available in the [`project_sql`](./project_sql/) folder.
 
-# The Analysis
-Each query for this project aimed t investigating specific aspects of the data analyst job market. 
-Here's how i approached each question:
+---
 
-### 1. Top-paying Data Analyst jobs
-```SQL
-select 
+## Questions I Wanted to Answer
+
+1. What are the highest-paying remote Data Analyst jobs?
+2. Which skills appear most often in those top-paying jobs?
+3. Which skills are most in demand for Data Analysts overall?
+4. Which skills are associated with the highest average salaries?
+5. Which skills provide the strongest combination of demand and salary?
+
+---
+
+## Tools Used
+
+- **SQL** — Querying, filtering, joining, aggregating, and analyzing job-posting data.
+- **PostgreSQL** — Database used to store and query the dataset.
+- **Python** — Used to create reproducible visualizations from query results.
+- **Pandas** — Used to organize SQL result data for visualization.
+- **Matplotlib** — Used to create the project charts.
+- **VS Code** — Used to write and manage SQL and Python files.
+- **Git & GitHub** — Used for version control, documentation, and sharing the project.
+
+---
+
+## Project Structure
+
+```text
+SQL_Project_Data_Job_Analysis/
+│
+├── analysis/
+│   └── generate_charts.py
+│
+├── images/
+│   ├── q1_top_paying_jobs.png
+│   ├── q2_top_paying_job_skills.png
+│   ├── q3_in_demand_skills.png
+│   ├── q4_highest_paying_skills.png
+│   └── q5_demand_vs_salary.png
+│
+├── project_sql/
+│   ├── 1_top_paying_jobs.sql
+│   ├── 2_top_paying_job_skills.sql
+│   ├── 3_in_demand_skills.sql
+│   ├── 4_top_paying_skills.sql
+│   └── 5_optimal_skills.sql
+│
+├── sql_load/
+├── .gitignore
+└── README.md
+```
+
+---
+
+# Analysis
+
+## 1. Top-Paying Remote Data Analyst Jobs
+
+### Question
+
+What are the 10 highest-paying Data Analyst jobs that allow employees to work from anywhere?
+
+I started by filtering for Data Analyst roles with a reported yearly salary and an `"Anywhere"` location, then ranked them by salary.
+
+### SQL Query
+
+```sql
+SELECT 
     f.job_id,
     f.job_title,
     f.job_location,
     f.job_schedule_type,
     f.salary_year_avg,
     f.job_posted_date,
-    d.name as company_name
-from job_postings_fact f
-left join company_dim d 
-    on f.company_id = d.company_id
-where f.job_title_short = 'Data Analyst'
+    d.name AS company_name
+FROM job_postings_fact AS f
+LEFT JOIN company_dim AS d 
+    ON f.company_id = d.company_id
+WHERE f.job_title_short = 'Data Analyst'
     AND f.job_location = 'Anywhere'
-    AND f.salary_year_avg is not null
-order by f.salary_year_avg desc
-limit 10;
+    AND f.salary_year_avg IS NOT NULL
+ORDER BY f.salary_year_avg DESC
+LIMIT 10;
 ```
-- Salaries range from **$184,000 to $650,000** across the top 10 postings.
-- **Mantys ($650,000)** is an outlier, at nearly twice Meta's $336,500.
-- **Six titles include Director or Principal**, highlighting senior roles.
 
-![Top-paying jobs](assets/01-top-paying-jobs.svg)
-*Bar graph visualizing: Chatgpt generated this graph from my SQL query results*
+### Visualization
 
-### 2. Skills for top-paying jobs
-```SQL
-with top_paying_jobs as (
-    select 
+![Top 10 Highest-Paying Data Analyst Jobs](images/q1_top_paying_jobs.png)
+
+### Key Note
+
+Mantys has a reported salary of **$650,000**, making it a clear outlier and nearly twice the salary of Meta, the second-highest result at **$336,500**.
+
+### Findings
+
+- Salaries among the top 10 postings range from approximately **$184,000 to $650,000**, showing substantial variation even within the highest-paying jobs.
+- **Mantys stands out as a major salary outlier at $650,000**, considerably higher than the remaining postings.
+- Several of the highest-paying positions include senior-level titles such as **Director** or **Principal**, suggesting that seniority is an important factor at the upper end of the salary range.
+
+---
+
+## 2. Skills Required for Top-Paying Data Analyst Jobs
+
+### Question
+
+Which skills appear most often in the top-paying remote Data Analyst jobs?
+
+I first identified the 10 highest-paying jobs and then joined those postings to the skills tables to see which technologies employers requested.
+
+### SQL Query
+
+```sql
+WITH top_paying_jobs AS (
+    SELECT 
         f.job_id,
         f.job_title,
         f.salary_year_avg,
-        c.name as company_name
-    from job_postings_fact f
-    left join company_dim c 
-        on f.company_id = c.company_id
-    where f.job_title_short = 'Data Analyst'
+        c.name AS company_name
+    FROM job_postings_fact AS f
+    LEFT JOIN company_dim AS c 
+        ON f.company_id = c.company_id
+    WHERE f.job_title_short = 'Data Analyst'
         AND f.job_location = 'Anywhere'
-        AND f.salary_year_avg is not null
-    order by f.salary_year_avg desc
-    limit 10 
+        AND f.salary_year_avg IS NOT NULL
+    ORDER BY f.salary_year_avg DESC
+    LIMIT 10
 )
-select 
+
+SELECT 
     t.*,
     s.skills
-from top_paying_jobs t
-inner join skills_job_dim d
-    on t.job_id = d.job_id
-inner join skills_dim s
-    on s.skill_id = d.skill_id
-order by t.salary_year_avg desc;
+FROM top_paying_jobs AS t
+INNER JOIN skills_job_dim AS d
+    ON t.job_id = d.job_id
+INNER JOIN skills_dim AS s
+    ON s.skill_id = d.skill_id
+ORDER BY t.salary_year_avg DESC;
 ```
-- **SQL: 8 postings; Python: 7; Tableau: 6.**
-- **SQL, Python, and Tableau appear together in 5 of 8 postings.**
-- Only **8 of the top 10 jobs** have linked skills in the result; percentages use those 8.
 
-![Top-job skills](assets/02-top-job-skills.svg)
-*Bar graph visualizing: Chatgpt generated this graph from my SQL query results*
+### Visualization
 
-### 3. Most in-demand Data Analyst skills
-```SQL
-select
+![Skills Required for Top-Paying Data Analyst Jobs](images/q2_top_paying_job_skills.png)
+
+### Key Note
+
+Only **8 of the top 10 job postings** had linked skill information, so the skill frequencies shown here are based on those 8 postings.
+
+### Findings
+
+- **SQL appears in all 8** top-paying jobs that contain skill information, making it the most consistently requested skill in this group.
+- **Python appears in 7 of 8 roles and Tableau in 6 of 8**, showing that programming and visualization skills frequently complement SQL in high-paying analyst positions.
+- **R appears in 4 roles**, while Excel, Pandas, and Snowflake each appear in 3, suggesting that high-paying analyst jobs often require a broader toolkit rather than one individual technology.
+
+---
+
+## 3. Most In-Demand Data Analyst Skills
+
+### Question
+
+Which skills appear most frequently across all Data Analyst job postings?
+
+Unlike the first two questions, this analysis is not restricted to remote positions. The goal here was to understand general skill demand across the full Data Analyst job market represented in the dataset.
+
+### SQL Query
+
+```sql
+SELECT
     s.skill_id,
     s.skills,
-    count(d.job_id) as job_counts
-from skills_dim s
-inner join skills_job_dim d
-    on s.skill_id = d.skill_id
-inner join job_postings_fact f
-    on d.job_id = f.job_id
-where job_title_short = 'Data Analyst'
-Group by s.skill_id, s.skills 
-order by  count(d.job_id) desc
-limit 5
+    COUNT(d.job_id) AS job_count
+FROM skills_dim AS s
+INNER JOIN skills_job_dim AS d
+    ON s.skill_id = d.skill_id
+INNER JOIN job_postings_fact AS f
+    ON d.job_id = f.job_id
+WHERE f.job_title_short = 'Data Analyst'
+GROUP BY
+    s.skill_id,
+    s.skills
+ORDER BY job_count DESC
+LIMIT 5;
 ```
-- **SQL leads with 92,628 records**, 38% more than Excel.
-- **Excel (67,031) ranks ahead of Python (57,326).**
-- **Tableau (46,554) exceeds Power BI (39,468) by 18%.**
 
-![Skill demand](assets/03-demanded-skills.svg)
-*Bar graph visualizing: Chatgpt generated this graph from my SQL query results*
+### Visualization
 
-### 4. Highest-paying Data Analyst skills
-```SQL
-select
+![Most In-Demand Skills for Data Analysts](images/q3_in_demand_skills.png)
+
+### Key Note
+
+This query covers **all Data Analyst locations**, while Questions 1 and 2 focus specifically on remote roles.
+
+### Findings
+
+- **SQL leads the market with 92,628 job postings**, making it the most frequently requested Data Analyst skill in the dataset.
+- **Excel ranks second with 67,031 postings**, ahead of Python at 57,326, showing that spreadsheet skills remain highly relevant even as programming becomes increasingly important.
+- **Tableau and Power BI** also show strong demand, with 46,554 and 39,468 postings respectively, highlighting the importance of business intelligence and data visualization.
+
+---
+
+## 4. Highest-Paying Data Analyst Skills
+
+### Question
+
+Which skills are associated with the highest average salaries for Data Analyst positions?
+
+For this analysis, I calculated the average yearly salary associated with each skill across Data Analyst jobs that reported salary information.
+
+I also included the number of postings associated with each skill because a very high average salary based on only a few jobs should be interpreted differently from a high salary supported by many postings.
+
+### SQL Query
+
+```sql
+SELECT
     s.skills,
-    Round(avg(f.salary_year_avg),0) as average_salary
-from skills_dim s
-inner join skills_job_dim d
-    on s.skill_id = d.skill_id
-inner join job_postings_fact f
-    on d.job_id = f.job_id
-where job_title_short = 'Data Engineer'
-AND f.salary_year_avg is not null
-Group by s.skills 
-order by average_salary Desc
-limit 25
-
+    COUNT(d.job_id) AS job_count,
+    ROUND(AVG(f.salary_year_avg), 0) AS average_salary
+FROM skills_dim AS s
+INNER JOIN skills_job_dim AS d
+    ON s.skill_id = d.skill_id
+INNER JOIN job_postings_fact AS f
+    ON d.job_id = f.job_id
+WHERE f.job_title_short = 'Data Analyst'
+    AND f.salary_year_avg IS NOT NULL
+GROUP BY s.skills
+ORDER BY average_salary DESC
+LIMIT 30;
 ```
-- **Node ($181,862), Mongo ($179,403), and ggplot2 ($176,250)** lead.
-- **Cassandra, Scala, and Kafka** feature among the top 25.
-- The query filters **Data Engineers**, not Data Analysts; posting counts are unavailable.
 
-![Salary by skill](assets/04-salary-by-skill.svg)
-*Bar graph visualizing: Chatgpt generated this graph from my SQL query results*
+### Visualization
 
-### 5. Skills combining salary and demand
-```SQL
-with skills_demand as (
-    select
-        s.skill_id,
+![Top 15 Highest-Paying Skills for Data Analysts](images/q4_highest_paying_skills.png)
+
+### Key Note
+
+**SVN has the highest average salary in this dataset at approximately $400,000.** However, a high average does not automatically mean that a skill has broad market value. Posting frequency should also be considered before drawing conclusions.
+
+### Findings
+
+- **Specialized technical skills are associated with some of the highest average salaries.** Solidity, Couchbase, DataRobot, Golang, Terraform, and Kafka all appear near the top of the ranking.
+- **Machine learning and data-engineering-related technologies also show strong salary potential.** PyTorch, TensorFlow, Airflow, PySpark, Cassandra, and MongoDB appear among the higher-paying skills.
+- **Salary alone does not tell the whole story.** Some niche skills occur in relatively few postings, so demand should be considered alongside average salary when deciding which skills may be most valuable to learn.
+
+---
+
+## 5. Optimal Skills for Data Analysts: Demand vs. Salary
+
+### Question
+
+Which skills offer the best combination of job demand and salary for remote Data Analyst positions?
+
+This final analysis brings salary and demand together.
+
+I limited the results to remote Data Analyst jobs with reported yearly salaries and excluded skills appearing in fewer than **10 qualifying postings**. This reduces the influence of extremely rare skills and gives a more useful view of market value.
+
+I also deduplicated combinations of skill name and job posting so duplicate skill IDs would not cause the same skill to appear more than once.
+
+### SQL Query
+
+```sql
+WITH skill_jobs AS (
+    SELECT DISTINCT
         s.skills,
-        count(d.job_id) as job_counts
-    from skills_dim s
-    inner join skills_job_dim d
-        on s.skill_id = d.skill_id
-    inner join job_postings_fact f
-        on d.job_id = f.job_id
-    where job_title_short = 'Data Analyst'
-        AND salary_year_avg is not null
-        And job_work_from_home = True
-    Group by s.skill_id
- 
-),
-average_salary as (
-    select
-        s.skill_id,
-        s.skills,
-        Round(avg(f.salary_year_avg),0) as avg_salary
-    from skills_dim s
-    inner join skills_job_dim d
-        on s.skill_id = d.skill_id
-    inner join job_postings_fact f
-        on d.job_id = f.job_id
-    where job_title_short = 'Data Analyst'
-        AND f.salary_year_avg is not null
-    Group by s.skill_id
-   
+        d.job_id,
+        f.salary_year_avg
+    FROM skills_dim AS s
+    INNER JOIN skills_job_dim AS d
+        ON s.skill_id = d.skill_id
+    INNER JOIN job_postings_fact AS f
+        ON d.job_id = f.job_id
+    WHERE f.job_title_short = 'Data Analyst'
+        AND f.job_work_from_home = TRUE
+        AND f.salary_year_avg IS NOT NULL
 )
-select 
-    skills_demand.skill_id,
-    skills_demand.skills,
-    skills_demand.job_counts,
-    average_salary.avg_salary
-from skills_demand
-inner join average_salary
-    on skills_demand.skill_id = average_salary.skill_id
-order by  avg_salary desc,
-        job_counts Desc
-       
-limit 20;
+
+SELECT
+    skills,
+    COUNT(DISTINCT job_id) AS job_count,
+    ROUND(AVG(salary_year_avg), 0) AS avg_salary
+FROM skill_jobs
+GROUP BY skills
+HAVING COUNT(DISTINCT job_id) >= 10
+ORDER BY
+    job_count DESC,
+    avg_salary DESC;
 ```
-- **Couchbase, DataRobot, and Golang** lead salary rankings, but each has just **1 remote salary-listed posting**.
-- **Snowflake leads demand among returned skills: 37 remote postings**, with an all-location average salary of **$111,578**.
-- The query ranks **salary first** and mixes remote demand with all-location salaries; it does not yet establish optimal skills.
 
-![Salary and demand](assets/05-salary-and-demand.svg)
-*Bar graph visualizing: Chatgpt generated this graph from my SQL query results*
+### Visualization
 
-*Notes: Findings describe the supplied 2023 results, not skill-driven salary premiums. Q1 uses the Anywhere location field; Q3 covers all locations. Q5 displays the two identical MongoDB rows once without combining counts.*
+![Optimal Data Analyst Skills: Demand vs Average Salary](images/q5_demand_vs_salary.png)
 
-# What i Learned
+### Key Note
 
-This project strengthened my SQL skills and helped me turn job-posting data into clear insights:
+The skill with the highest salary is not necessarily the most useful skill to prioritize. Looking at **demand and salary together** gives a more practical picture of which technologies may provide strong overall career value.
 
-- **🧩 Complex Queries:** Used JOINs and CTEs to combine tables and organize multi-step analysis.
-- **📊 Data Aggregation:** Applied GROUP BY, COUNT(), and AVG() to uncover skill demand and salary patterns.
-- **🔍 Analytical Thinking:** Turned career questions into SQL queries and interpreted the results.
-- **📈 Data Storytelling:** Created charts and concise summaries to communicate findings.
-- **💡 Critical Evaluation:** Recognized how outliers, missing data, and query filters influence conclusions.
-# Conclusions
-### Insights 
-1. **Top-paying jobs:** Senior Data Analyst roles featured prominently among the highest-paying postings.
-2. **Skills for top-paying jobs:** SQL, Python, and Tableau were the most common skills.
-3. **In-demand skills:** SQL led demand, followed by Excel and Python.
-4. **Highest-paying skills:** Node, Mongo, and ggplot2 topped the Data Engineer salary ranking.
-5. **Salary and demand:** Snowflake had the highest remote demand among the returned skills, while salary leaders had very few remote postings.
+### Findings
 
-### Summary 
-This project helped me strengthen my SQL skills while exploring real job-market data. I learned to consider salary, skill demand, and data limitations together when interpreting career opportunities. These findings provide a useful starting point for further learning and analysis.
+- **SQL has the highest demand with 398 remote job postings.** Python and Tableau also show strong demand with 236 and 230 postings and average salaries of approximately **$101K and $99K**.
+- **SQL, Python, Tableau, R, and Power BI form a strong core group of Data Analyst skills**, combining relatively high market demand with competitive salaries. Excel also shows very high demand, although its average salary of approximately **$87K** is lower than the other major technical skills.
+- **Specialized cloud and data-platform technologies show higher salary potential but lower demand.** Snowflake, Azure, AWS, and Databricks all exceed approximately **$108K in average salary**, while Databricks reaches about **$142K** but appears in only 10 qualifying postings.
+
+---
+
+# What I Learned
+
+This project helped me move beyond simply practicing SQL syntax and think more like an analyst.
+
+### SQL
+
+- Used **JOINs** to combine job, company, and skill tables.
+- Used **CTEs** to organize multi-step analysis.
+- Applied `GROUP BY`, `COUNT()`, `AVG()`, `DISTINCT`, filtering, and sorting to answer business-style questions.
+- Learned how changing filters can significantly affect the population being analyzed and the conclusions drawn from it.
+
+### Data Analysis
+
+- Learned to distinguish between **high salary** and **high market demand**.
+- Recognized that very high averages can be influenced by small sample sizes and outliers.
+- Compared multiple metrics instead of relying on a single ranking.
+- Identified and corrected duplicated skill records before interpreting the results.
+
+### Visualization & Communication
+
+- Used **Python, Pandas, and Matplotlib** to create reproducible charts from SQL results.
+- Learned to select different visualizations based on the analytical question.
+- Used a scatter plot to compare two measures—salary and demand—rather than forcing every result into a bar chart.
+- Practiced turning raw query output into concise findings that explain why the results matter.
+
+---
+
+# Key Takeaways
+
+1. **SQL is the strongest overall foundational skill in this dataset.** It leads general Data Analyst demand, appears in every top-paying job with available skill information, and remains highly demanded among remote jobs.
+
+2. **Python is one of the strongest complementary skills.** It combines high demand with an average salary above $100K in the remote salary analysis.
+
+3. **Business intelligence skills remain important.** Tableau and Power BI both show substantial demand, reinforcing the value of visualization and reporting skills for analysts.
+
+4. **Specialized technologies can increase salary potential.** Cloud and data-platform tools such as Snowflake, Azure, AWS, and Databricks are associated with higher salaries, although they appear less frequently than core analyst skills.
+
+5. **Demand and salary should be evaluated together.** A niche technology with a very high average salary is not automatically a better skill investment than a technology requested by hundreds of employers.
+
+---
+
+# Conclusion
+
+This project gave me a more practical understanding of both SQL and the Data Analyst job market.
+
+The biggest takeaway for me was that the most valuable skills are not necessarily the ones at the top of a salary ranking. **SQL, Python, Tableau, Power BI, and Excel stand out because they appear frequently across job postings, while cloud and data-platform technologies can add additional salary potential as more specialized skills.**
+
+More importantly, this project helped me practice the full analysis process:
+
+**asking a question → writing the SQL → checking the data → interpreting the result → visualizing it → communicating the finding.**
+
+That process is something I plan to continue applying as I build larger data analytics and data engineering projects.

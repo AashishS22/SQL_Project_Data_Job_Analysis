@@ -1,43 +1,47 @@
-with skills_demand as (
-    select
-        s.skill_id,
+/*
+Question 5: What are the most optimal skills to learn for Data Analysts?
+
+- Combines skill demand with average salary.
+- Focuses on remote Data Analyst positions with reported yearly salaries.
+- Includes only skills appearing in at least 10 qualifying job postings.
+
+Why?
+This analysis helps identify skills that offer a strong combination of
+job-market demand and salary potential, rather than focusing only on
+the highest-paying or most frequently requested skills.
+*/
+
+
+WITH skill_jobs AS (
+    SELECT DISTINCT
         s.skills,
-        count(d.job_id) as job_counts
-    from skills_dim s
-    inner join skills_job_dim d
-        on s.skill_id = d.skill_id
-    inner join job_postings_fact f
-        on d.job_id = f.job_id
-    where job_title_short = 'Data Analyst'
-        AND salary_year_avg is not null
-        And job_work_from_home = True
-    Group by s.skill_id
- 
-),
-average_salary as (
-    select
-        s.skill_id,
-        s.skills,
-        Round(avg(f.salary_year_avg),0) as avg_salary
-    from skills_dim s
-    inner join skills_job_dim d
-        on s.skill_id = d.skill_id
-    inner join job_postings_fact f
-        on d.job_id = f.job_id
-    where job_title_short = 'Data Analyst'
-        AND f.salary_year_avg is not null
-    Group by s.skill_id
-   
+        d.job_id,
+        f.salary_year_avg
+    FROM skills_dim AS s
+
+    INNER JOIN skills_job_dim AS d
+        ON s.skill_id = d.skill_id
+
+    INNER JOIN job_postings_fact AS f
+        ON d.job_id = f.job_id
+
+    WHERE
+        f.job_title_short = 'Data Analyst'
+        AND f.job_work_from_home = TRUE
+        AND f.salary_year_avg IS NOT NULL
 )
-select 
-    skills_demand.skill_id,
-    skills_demand.skills,
-    skills_demand.job_counts,
-    average_salary.avg_salary
-from skills_demand
-inner join average_salary
-    on skills_demand.skill_id = average_salary.skill_id
-order by  avg_salary desc,
-        job_counts Desc
-       
-limit 20;
+
+SELECT
+    skills,
+    COUNT(DISTINCT job_id) AS job_count,
+    ROUND(AVG(salary_year_avg), 0) AS avg_salary
+
+FROM skill_jobs
+
+GROUP BY skills
+
+HAVING COUNT(DISTINCT job_id) >= 10
+
+ORDER BY
+    job_count DESC,
+    avg_salary DESC;

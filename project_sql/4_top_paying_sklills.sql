@@ -7,135 +7,144 @@ helps identify the most financially rewarding skills to acquire or improve.
 */
 
 
-select
+SELECT
     s.skills,
-    Round(avg(f.salary_year_avg),0) as average_salary
-from skills_dim s
-inner join skills_job_dim d
-    on s.skill_id = d.skill_id
-inner join job_postings_fact f
-    on d.job_id = f.job_id
-where job_title_short = 'Data Engineer'
-AND f.salary_year_avg is not null
-Group by s.skills 
-order by average_salary Desc
-limit 25
+    COUNT(d.job_id) AS job_count,
+    ROUND(AVG(f.salary_year_avg), 0) AS average_salary
+FROM skills_dim s
+INNER JOIN skills_job_dim d
+    ON s.skill_id = d.skill_id
+INNER JOIN job_postings_fact f
+    ON d.job_id = f.job_id
+WHERE f.job_title_short = 'Data Analyst'
+    AND f.salary_year_avg IS NOT NULL
+GROUP BY s.skills
+ORDER BY average_salary DESC
+LIMIT 15;
 
-
-/*
-Software development skills lead: Node ($181,862) and Mongo ($179,403) top the list, suggesting overlap between highly paid data engineering and application development roles.
-Specialized data systems stand out: Cassandra ($150,255), Scala ($143,161), and Kafka ($143,086) feature among the highest-paying skills.
-Niche skills need context: Solidity and Clojure rank highly, but without posting counts, a few high-paying roles could inflate their averages.
 
 
 
 
 [
   {
-    "skills": "node",
-    "average_salary": "181862"
-  },
-  {
-    "skills": "mongo",
-    "average_salary": "179403"
-  },
-  {
-    "skills": "ggplot2",
-    "average_salary": "176250"
+    "skills": "svn",
+    "average_salary": "400000"
   },
   {
     "skills": "solidity",
-    "average_salary": "166250"
+    "average_salary": "179000"
   },
   {
-    "skills": "vue",
-    "average_salary": "159375"
+    "skills": "couchbase",
+    "average_salary": "160515"
   },
   {
-    "skills": "codecommit",
+    "skills": "datarobot",
+    "average_salary": "155486"
+  },
+  {
+    "skills": "golang",
     "average_salary": "155000"
   },
   {
-    "skills": "ubuntu",
-    "average_salary": "154455"
+    "skills": "mxnet",
+    "average_salary": "149000"
   },
   {
-    "skills": "clojure",
-    "average_salary": "153663"
+    "skills": "dplyr",
+    "average_salary": "147633"
   },
   {
-    "skills": "cassandra",
-    "average_salary": "150255"
-  },
-  {
-    "skills": "rust",
-    "average_salary": "147771"
-  },
-  {
-    "skills": "drupal",
+    "skills": "vmware",
     "average_salary": "147500"
   },
   {
-    "skills": "perl",
-    "average_salary": "145540"
+    "skills": "terraform",
+    "average_salary": "146734"
   },
   {
-    "skills": "next.js",
-    "average_salary": "145000"
+    "skills": "twilio",
+    "average_salary": "138500"
   },
   {
-    "skills": "angular",
-    "average_salary": "143319"
-  },
-  {
-    "skills": "scala",
-    "average_salary": "143161"
+    "skills": "gitlab",
+    "average_salary": "134126"
   },
   {
     "skills": "kafka",
-    "average_salary": "143086"
+    "average_salary": "129999"
   },
   {
-    "skills": "gdpr",
-    "average_salary": "142369"
+    "skills": "puppet",
+    "average_salary": "129820"
   },
   {
-    "skills": "shell",
-    "average_salary": "141725"
+    "skills": "keras",
+    "average_salary": "127013"
   },
   {
-    "skills": "macos",
-    "average_salary": "141617"
+    "skills": "pytorch",
+    "average_salary": "125226"
   },
   {
-    "skills": "numpy",
-    "average_salary": "141605"
+    "skills": "perl",
+    "average_salary": "124686"
   },
   {
-    "skills": "opencv",
-    "average_salary": "141250"
+    "skills": "ansible",
+    "average_salary": "124370"
+  },
+  {
+    "skills": "hugging face",
+    "average_salary": "123950"
+  },
+  {
+    "skills": "tensorflow",
+    "average_salary": "120647"
+  },
+  {
+    "skills": "cassandra",
+    "average_salary": "118407"
+  },
+  {
+    "skills": "notion",
+    "average_salary": "118092"
   },
   {
     "skills": "atlassian",
-    "average_salary": "140644"
+    "average_salary": "117966"
   },
   {
-    "skills": "ibm cloud",
-    "average_salary": "140547"
+    "skills": "bitbucket",
+    "average_salary": "116712"
   },
   {
-    "skills": "splunk",
-    "average_salary": "140156"
+    "skills": "airflow",
+    "average_salary": "116387"
   },
   {
-    "skills": "kubernetes",
-    "average_salary": "140092"
+    "skills": "scala",
+    "average_salary": "115480"
+  },
+  {
+    "skills": "linux",
+    "average_salary": "114883"
+  },
+  {
+    "skills": "confluence",
+    "average_salary": "114153"
+  },
+  {
+    "skills": "pyspark",
+    "average_salary": "114058"
+  },
+  {
+    "skills": "mongodb",
+    "average_salary": "113608"
+  },
+  {
+    "skills": "aurora",
+    "average_salary": "113394"
   }
 ]
-
-
-
-
-
-
-*/

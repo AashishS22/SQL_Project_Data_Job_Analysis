@@ -6,6 +6,7 @@ Question: What are the top-paying Data Analyst jobs?
 */
 
 select 
+
     f.job_id,
     f.job_title,
     f.job_location,
